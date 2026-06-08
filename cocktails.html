@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸡尾酒图鉴 | Cocktail Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #d4a574;
+            --gold-light: #e8c9a0;
+            --dark: #1a1a1a;
+            --darker: #0d0d0d;
+            --light: #f5f0e8;
+            --cream: #faf7f2;
+            --accent-red: #8b3a3a;
+            --accent-green: #3a5a3a;
+            --accent-blue: #3a4a6a;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--darker) 0%, #2a1810 100%);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 165, 116, 0.3);
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--gold-light);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .nav-container {
+            background: var(--dark);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .main-categories {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .main-cat-btn {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 500;
+        }
+
+        .main-cat-btn:hover,
+        .main-cat-btn.active {
+            background: var(--gold);
+            color: var(--dark);
+        }
+
+        .sub-categories {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .sub-cat-btn {
+            background: transparent;
+            border: 1px solid rgba(212, 165, 116, 0.4);
+            color: var(--gold-light);
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .sub-cat-btn:hover,
+        .sub-cat-btn.active {
+            background: rgba(212, 165, 116, 0.2);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .cocktail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        .cocktail-card {
+            background: linear-gradient(145deg, #1f1f1f 0%, #151515 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 165, 116, 0.15);
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .cocktail-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        .cocktail-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to top, rgba(13, 13, 13, 1) 0%, rgba(13, 13, 13, 0) 100%);
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            position: relative;
+        }
+
+        .cocktail-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .cocktail-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .cocktail-name-en {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .cocktail-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(212, 165, 116, 0.15);
+            color: var(--gold-light);
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            border-radius: 20px;
+        }
+
+        .tag.base {
+            background: rgba(139, 58, 58, 0.3);
+            color: #e8a0a0;
+        }
+
+        .tag.type {
+            background: rgba(58, 90, 58, 0.3);
+            color: #a0c8a0;
+        }
+
+        .card-content {
+            padding: 0 25px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .ingredients-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .ingredients-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ingredient-name {
+            color: var(--cream);
+        }
+
+        .ingredient-amount {
+            color: var(--gold-light);
+            font-weight: 500;
+        }
+
+        .method-steps {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+        }
+
+        .method-steps ol {
+            padding-left: 20px;
+        }
+
+        .method-steps li {
+            margin-bottom: 8px;
+            color: var(--cream);
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .method-steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .glass-type {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .glass-type span {
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        .card-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            padding-bottom: 20px;
+        }
+
+        .cocktail-card.expanded .card-details {
+            max-height: 800px;
+        }
+
+        .expand-hint {
+            text-align: center;
+            padding: 12px 15px;
+            color: var(--gold-light);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .cocktail-card.expanded .expand-hint {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--dark);
+            border-top: 1px solid rgba(212, 165, 116, 0.2);
+            margin-top: 60px;
+        }
+
+        footer p {
+            color: var(--gold-light);
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+
+        .decoration {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .decoration-1 {
+            background: var(--gold);
+            top: -100px;
+            right: -100px;
+        }
+
+        .decoration-2 {
+            background: var(--accent-red);
+            bottom: 20%;
+            left: -100px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5rem;
+            }
+
+            .main-categories {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .cocktail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sub-categories {
+                gap: 10px;
+            }
+
+            .card-image {
+                height: 180px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gold-light);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .stats-bar {
+            background: rgba(212, 165, 116, 0.1);
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+
+    <header>
+        <h1>鸡尾酒图鉴</h1>
+        <p>Cocktail Guide · 探索调酒的艺术</p>
+    </header>
+
+    <nav class="nav-container">
+        <div class="main-categories">
+            <button class="main-cat-btn active" data-category="all">全部</button>
+            <button class="main-cat-btn" data-category="classic">经典系列</button>
+            <button class="main-cat-btn" data-category="special">特调系列</button>
+        </div>
+        <div class="sub-categories">
+            <button class="sub-cat-btn active" data-base="all">全部基酒</button>
+            <button class="sub-cat-btn" data-base="gin">金酒</button>
+            <button class="sub-cat-btn" data-base="vodka">伏特加</button>
+            <button class="sub-cat-btn" data-base="whiskey">威士忌</button>
+            <button class="sub-cat-btn" data-base="rum">朗姆酒</button>
+            <button class="sub-cat-btn" data-base="tequila">龙舌兰</button>
+            <button class="sub-cat-btn" data-base="other">其他</button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="total-count">0</div>
+                <div class="stat-label">款鸡尾酒</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="filtered-count">0</div>
+                <div class="stat-label">当前显示</div>
+            </div>
+        </div>
+
+        <div class="cocktail-grid" id="cocktail-grid"></div>
+
+        <div class="empty-state" id="empty-state" style="display: none;">
+            <div class="empty-state-icon">🍸</div>
+            <p>没有找到符合条件的鸡尾酒</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>适量饮酒，享受生活 | Drink Responsibly</p>
+    </footer>
+
+    <script>
+        const cocktailImages = {
+            "Gin & Tonic": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&h=300&fit=crop",
+            "Martini": "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=400&h=300&fit=crop",
+            "Gin Fizz": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop",
+            "Negroni": "https://images.unsplash.com/photo-1551751299-1b51cab2694c?w=400&h=300&fit=crop",
+            "Singapore Sling": "https://images.unsplash.com/photo-1536935338788-846bb9981813?w=400&h=300&fit=crop",
+            "Tom Collins": "https://images.unsplash.com/photo-1587223962930-cb7f31384c19?w=400&h=300&fit=crop",
+            "Aviation": "https://images.unsplash.com/photo-1609951651556-5334e2706168?w=400&h=300&fit=crop",
+            "Gimlet": "https://images.unsplash.com/photo-1613479197-irqyrMTVVkI?w=400&h=300&fit=crop",
+            "Moscow Mule": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Cosmopolitan": "https://images.unsplash.com/photo-1545438102-799c3991ffb2?w=400&h=300&fit=crop",
+            "Screwdriver": "https://images.unsplash.com/photo-1596935179198-e6b4a8e3f7c5?w=400&h=300&fit=crop",
+            "Black Velvet": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop",
+            "Bloody Mary": "https://images.unsplash.com/photo-1572706808594-66e53990b7d5?w=400&h=300&fit=crop",
+            "White Russian": "https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400&h=300&fit=crop",
+            "Black Russian": "https://images.unsplash.com/photo-1608885898957-a559228e8745?w=400&h=300&fit=crop",
+            "Sex on the Beach": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Espresso Martini": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400&h=300&fit=crop",
+            "Long Island Iced Tea": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&h=300&fit=crop",
+            "Old Fashioned": "https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400&h=300&fit=crop",
+            "Whiskey Sour": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop",
+            "Manhattan": "https://images.unsplash.com/photo-1608885898957-a559228e8745?w=400&h=300&fit=crop",
+            "Irish Coffee": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400&h=300&fit=crop",
+            "Mint Julep": "https://images.unsplash.com/photo-1587223962930-cb7f31384c19?w=400&h=300&fit=crop",
+            "Godfather": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&h=300&fit=crop",
+            "Rusty Nail": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop",
+            "Mojito": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&h=300&fit=crop",
+            "Daiquiri": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Mai Tai": "https://images.unsplash.com/photo-1560508180-03f285f67ded?w=400&h=300&fit=crop",
+            "Cuba Libre": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Dark 'n' Stormy": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Hurricane": "https://images.unsplash.com/photo-1560508180-03f285f67ded?w=400&h=300&fit=crop",
+            "Planter's Punch": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Margarita": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop",
+            "Tequila Sunrise": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Paloma": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop",
+            "Tommy's Margarita": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop",
+            "Bellini": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Americano": "https://images.unsplash.com/photo-1551751299-1b51cab2694c?w=400&h=300&fit=crop",
+            "French 75": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Sidecar": "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=400&h=300&fit=crop",
+            "Champagne Cocktail": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Mimosa": "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=400&h=300&fit=crop",
+            "Jasmine Fizz": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop",
+            "Cucumber Gin Fizz": "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=400&h=300&fit=crop",
+            "Lychee Martini": "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=400&h=300&fit=crop",
+            "Watermelon Cooler": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Honey Whiskey Sour": "https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400&h=300&fit=crop",
+            "Smoked Old Fashioned": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop",
+            "Pina Colada": "https://images.unsplash.com/photo-1560508180-03f285f67ded?w=400&h=300&fit=crop",
+            "Mango Mojito": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&h=300&fit=crop",
+            "Spicy Margarita": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop",
+            "Pina Tequila": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Matcha Latte Cocktail": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400&h=300&fit=crop",
+            "Lavender Dream": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop",
+            "Sakura Martini": "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?w=400&h=300&fit=crop",
+            "Blue Coral": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop",
+            "Starfruit Special": "https://images.unsplash.com/photo-1586500036706-41963de24d8b?w=400&h=300&fit=crop",
+            "Tropical Sunset": "https://images.unsplash.com/photo-1560508180-03f285f67ded?w=400&h=300&fit=crop",
+            "Rose Heart": "https://images.unsplash.com/photo-1536935338788-846bb9981813?w=400&h=300&fit=crop"
+        };
+
+        const cocktails = [
+            // 经典系列 - 金酒
+            {
+                name: "金汤力", nameEn: "Gin & Tonic", icon: "🥂", category: "classic", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "汤力水", amount: "120ml"}, {name: "青柠角", amount: "1个"}, {name: "冰块", amount: "适量"}],
+                method: ["在高球杯中加入冰块", "倒入金酒", "缓缓注入汤力水", "轻轻搅拌一次", "将青柠角挤汁后放入杯中"],
+                glass: "高球杯"
+            },
+            {
+                name: "马提尼", nameEn: "Martini", icon: "🍸", category: "classic", base: "gin", type: "短饮", strength: "烈",
+                ingredients: [{name: "金酒", amount: "60ml"}, {name: "干味美思", amount: "10ml"}, {name: "柠檬皮", amount: "1片"}, {name: "橄榄", amount: "1-2颗"}],
+                method: ["将调酒杯装满冰块", "加入金酒和干味美思", "搅拌约30秒至充分冷却", "滤入冰镇的马提尼杯", "用柠檬皮喷香或放入橄榄装饰"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "金菲士", nameEn: "Gin Fizz", icon: "🥃", category: "classic", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "新鲜柠檬汁", amount: "30ml"}, {name: "糖浆", amount: "15ml"}, {name: "蛋白", amount: "1个"}, {name: "苏打水", amount: "60ml"}],
+                method: ["将金酒、柠檬汁、糖浆、蛋白加入摇酒壶", "不加冰进行干摇15秒", "加入冰块再摇10-15秒", "滤入高球杯", "加满苏打水"],
+                glass: "高球杯"
+            },
+            {
+                name: "内格罗尼", nameEn: "Negroni", icon: "🍊", category: "classic", base: "gin", type: "餐前酒", strength: "中等偏烈",
+                ingredients: [{name: "金酒", amount: "30ml"}, {name: "金巴利", amount: "30ml"}, {name: "甜味美思", amount: "30ml"}, {name: "橙皮", amount: "1片"}],
+                method: ["在古典杯中加入大冰块", "依次倒入金酒、金巴利、甜味美思", "用吧匙搅拌约20秒", "用橙皮喷香后装饰"],
+                glass: "古典杯"
+            },
+            {
+                name: "新加坡司令", nameEn: "Singapore Sling", icon: "🍒", category: "classic", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "30ml"}, {name: "樱桃利口酒", amount: "15ml"}, {name: "君度橙酒", amount: "10ml"}, {name: "新鲜柠檬汁", amount: "20ml"}, {name: "糖浆", amount: "10ml"}, {name: "苏打水", amount: "适量"}],
+                method: ["将所有材料加入摇酒壶", "加冰摇匀10-15秒", "滤入高球杯", "加满苏打水", "用樱桃和橙片装饰"],
+                glass: "高球杯"
+            },
+            {
+                name: "汤姆柯林斯", nameEn: "Tom Collins", icon: "🥂", category: "classic", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "新鲜柠檬汁", amount: "30ml"}, {name: "糖浆", amount: "15ml"}, {name: "苏打水", amount: "60ml"}],
+                method: ["将金酒、柠檬汁、糖浆加入摇酒壶", "加冰摇匀10秒", "滤入高球杯", "加苏打水至满", "用柠檬片和樱桃装饰"],
+                glass: "高球杯"
+            },
+            {
+                name: "航空鸡尾酒", nameEn: "Aviation", icon: "✈️", category: "classic", base: "gin", type: "短饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "黑樱桃利口酒", amount: "15ml"}, {name: "新鲜柠檬汁", amount: "15ml"}, {name: "紫罗兰利口酒", amount: "5ml"}],
+                method: ["将所有材料加入摇酒壶", "加冰摇匀10-15秒", "双重过滤倒入鸡尾酒杯", "可用樱桃装饰"],
+                glass: "鸡尾酒杯"
+            },
+            {
+                name: "吉姆莱特", nameEn: "Gimlet", icon: "🧪", category: "classic", base: "gin", type: "短饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "60ml"}, {name: "青柠糖浆", amount: "30ml"}, {name: "新鲜青柠汁", amount: "15ml"}],
+                method: ["将金酒、青柠糖浆和青柠汁加入摇酒壶", "加冰摇匀10-15秒", "双重过滤倒入鸡尾酒杯", "用青柠轮片装饰"],
+                glass: "鸡尾酒杯"
+            },
+            // 经典系列 - 伏特加
+            {
+                name: "莫斯科骡子", nameEn: "Moscow Mule", icon: "🫚", category: "classic", base: "vodka", type: "长饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "青柠汁", amount: "15ml"}, {name: "姜汁啤酒", amount: "120ml"}, {name: "青柠角", amount: "1个"}],
+                method: ["在铜杯中装满冰块", "倒入伏特加", "挤入青柠汁", "加满姜汁啤酒", "轻轻搅拌"],
+                glass: "铜杯"
+            },
+            {
+                name: "大都会", nameEn: "Cosmopolitan", icon: "🩷", category: "classic", base: "vodka", type: "短饮", strength: "中等",
+                ingredients: [{name: "柑橘伏特加", amount: "45ml"}, {name: "君度橙酒", amount: "15ml"}, {name: "新鲜青柠汁", amount: "15ml"}, {name: "蔓越莓汁", amount: "30ml"}],
+                method: ["将所有材料加入摇酒壶", "加入冰块摇匀10-15秒", "双重过滤倒入冰镇的马提尼杯", "用橙皮喷香后装饰"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "螺丝起子", nameEn: "Screwdriver", icon: "🔧", category: "classic", base: "vodka", type: "长饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "50ml"}, {name: "鲜榨橙汁", amount: "100ml"}],
+                method: ["在高球杯中加入冰块", "倒入伏特加", "加满鲜榨橙汁", "轻轻搅拌均匀", "用橙片装饰"],
+                glass: "高球杯"
+            },
+            {
+                name: "血腥玛丽", nameEn: "Bloody Mary", icon: "🩸", category: "classic", base: "vodka", type: "长饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "番茄汁", amount: "90ml"}, {name: "柠檬汁", amount: "15ml"}, {name: "辣酱油", amount: "3滴"}, {name: "辣椒酱", amount: "2滴"}],
+                method: ["在高球杯中加入冰块", "倒入伏特加和番茄汁", "加入柠檬汁和调味料", "搅拌均匀", "用芹菜条装饰"],
+                glass: "高球杯"
+            },
+            {
+                name: "白色俄罗斯", nameEn: "White Russian", icon: "🇷🇺", category: "classic", base: "vodka", type: "短饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "30ml"}, {name: "咖啡利口酒", amount: "30ml"}, {name: "鲜奶油", amount: "30ml"}],
+                method: ["在古典杯中加入冰块", "倒入伏特加和咖啡利口酒", "缓缓倒入鲜奶油浮于表面"],
+                glass: "古典杯"
+            },
+            {
+                name: "浓缩咖啡马提尼", nameEn: "Espresso Martini", icon: "☕", category: "classic", base: "vodka", type: "短饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "咖啡利口酒", amount: "30ml"}, {name: "新鲜浓缩咖啡", amount: "30ml"}, {name: "糖浆", amount: "10ml"}],
+                method: ["将所有材料加入摇酒壶", "加冰用力摇匀15秒", "双重过滤倒入马提尼杯", "用咖啡豆装饰"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "长岛冰茶", nameEn: "Long Island Iced Tea", icon: "🍹", category: "classic", base: "vodka", type: "长饮", strength: "烈",
+                ingredients: [{name: "伏特加", amount: "15ml"}, {name: "朗姆酒", amount: "15ml"}, {name: "金酒", amount: "15ml"}, {name: "龙舌兰酒", amount: "15ml"}, {name: "君度橙酒", amount: "15ml"}, {name: "新鲜柠檬汁", amount: "25ml"}, {name: "糖浆", amount: "15ml"}, {name: "可乐", amount: "适量"}],
+                method: ["在高球杯中加入冰块", "依次倒入所有烈酒", "加入柠檬汁和糖浆", "加满可乐", "轻轻搅拌", "用柠檬角装饰"],
+                glass: "高球杯"
+            },
+            // 经典系列 - 威士忌
+            {
+                name: "古典鸡尾酒", nameEn: "Old Fashioned", icon: "🥃", category: "classic", base: "whiskey", type: "短饮", strength: "烈",
+                ingredients: [{name: "波本威士忌", amount: "60ml"}, {name: "方糖", amount: "1块"}, {name: "苦精", amount: "2-3滴"}, {name: "橙皮", amount: "1片"}, {name: "樱桃", amount: "1颗"}],
+                method: ["将方糖放入古典杯底部", "滴上苦精和少许水", "用吧匙捣碎方糖至糊状", "加入大冰块", "倒入威士忌搅拌", "用橙皮和樱桃装饰"],
+                glass: "古典杯"
+            },
+            {
+                name: "威士忌酸酒", nameEn: "Whiskey Sour", icon: "🍋", category: "classic", base: "whiskey", type: "短饮", strength: "中等",
+                ingredients: [{name: "波本威士忌", amount: "45ml"}, {name: "新鲜柠檬汁", amount: "30ml"}, {name: "糖浆", amount: "15ml"}, {name: "蛋白", amount: "1个"}],
+                method: ["将所有材料加入摇酒壶", "先干摇15秒", "加入冰块再摇10-15秒", "双重过滤倒入酸酒杯", "用樱桃装饰"],
+                glass: "酸酒杯"
+            },
+            {
+                name: "曼哈顿", nameEn: "Manhattan", icon: "🗽", category: "classic", base: "whiskey", type: "餐前酒", strength: "烈",
+                ingredients: [{name: "黑麦威士忌", amount: "60ml"}, {name: "甜味美思", amount: "30ml"}, {name: "苦精", amount: "2滴"}, {name: "樱桃", amount: "1颗"}],
+                method: ["将所有材料加入调酒杯", "加满冰块搅拌约30秒", "滤入冰镇的马提尼杯", "用樱桃装饰"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "爱尔兰咖啡", nameEn: "Irish Coffee", icon: "☕", category: "classic", base: "whiskey", type: "热饮", strength: "中等",
+                ingredients: [{name: "爱尔兰威士忌", amount: "45ml"}, {name: "热咖啡", amount: "120ml"}, {name: "红糖", amount: "1茶匙"}, {name: "鲜奶油", amount: "适量"}],
+                method: ["预热爱尔兰咖啡杯", "加入红糖和热咖啡搅拌融化", "倒入爱尔兰威士忌", "将鲜奶油轻轻浮于表面"],
+                glass: "爱尔兰咖啡杯"
+            },
+            {
+                name: "薄荷朱利普", nameEn: "Mint Julep", icon: "🍃", category: "classic", base: "whiskey", type: "长饮", strength: "烈",
+                ingredients: [{name: "波本威士忌", amount: "60ml"}, {name: "新鲜薄荷叶", amount: "8-10片"}, {name: "糖浆", amount: "15ml"}, {name: "碎冰", amount: "适量"}],
+                method: ["将薄荷叶和糖浆放入杯底轻轻按压", "加入碎冰", "倒入波本威士忌", "再加满碎冰", "用薄荷枝装饰"],
+                glass: "朱利普杯"
+            },
+            // 经典系列 - 朗姆酒
+            {
+                name: "莫吉托", nameEn: "Mojito", icon: "🌿", category: "classic", base: "rum", type: "长饮", strength: "中等",
+                ingredients: [{name: "白朗姆酒", amount: "45ml"}, {name: "新鲜薄荷叶", amount: "8-10片"}, {name: "青柠汁", amount: "30ml"}, {name: "糖浆", amount: "20ml"}, {name: "苏打水", amount: "适量"}],
+                method: ["将薄荷叶和糖浆放入杯底轻轻按压", "加入青柠汁", "加满冰块", "倒入朗姆酒", "加满苏打水", "用薄荷枝装饰"],
+                glass: "高球杯"
+            },
+            {
+                name: "代基里", nameEn: "Daiquiri", icon: "🏖️", category: "classic", base: "rum", type: "短饮", strength: "中等",
+                ingredients: [{name: "白朗姆酒", amount: "60ml"}, {name: "新鲜青柠汁", amount: "30ml"}, {name: "糖浆", amount: "15ml"}],
+                method: ["将所有材料加入摇酒壶", "加满冰块摇匀10-15秒", "双重过滤倒入冰镇的鸡尾酒杯"],
+                glass: "鸡尾酒杯"
+            },
+            {
+                name: "迈泰", nameEn: "Mai Tai", icon: "🌺", category: "classic", base: "rum", type: "长饮", strength: "烈",
+                ingredients: [{name: "白朗姆酒", amount: "30ml"}, {name: "黑朗姆酒", amount: "30ml"}, {name: "橙皮利口酒", amount: "15ml"}, {name: "杏仁糖浆", amount: "15ml"}, {name: "新鲜青柠汁", amount: "30ml"}],
+                method: ["将所有材料加入摇酒壶", "加满冰块摇匀10-15秒", "倒入装满碎冰的古典杯", "用薄荷枝装饰"],
+                glass: "古典杯"
+            },
+            {
+                name: "自由古巴", nameEn: "Cuba Libre", icon: "🇨🇺", category: "classic", base: "rum", type: "长饮", strength: "中等",
+                ingredients: [{name: "白朗姆酒", amount: "45ml"}, {name: "可乐", amount: "120ml"}, {name: "青柠汁", amount: "15ml"}],
+                method: ["在高球杯中加入冰块", "倒入朗姆酒", "挤入青柠汁", "加满可乐", "轻轻搅拌"],
+                glass: "高球杯"
+            },
+            {
+                name: "椰林飘香", nameEn: "Pina Colada", icon: "🥥", category: "classic", base: "rum", type: "长饮", strength: "中等",
+                ingredients: [{name: "白朗姆酒", amount: "45ml"}, {name: "椰浆", amount: "45ml"}, {name: "菠萝汁", amount: "90ml"}, {name: "碎冰", amount: "适量"}],
+                method: ["将所有材料和碎冰加入搅拌机", "搅拌至顺滑", "倒入飓风杯", "用菠萝片和樱桃装饰"],
+                glass: "飓风杯"
+            },
+            // 经典系列 - 龙舌兰
+            {
+                name: "玛格丽特", nameEn: "Margarita", icon: "🍋", category: "classic", base: "tequila", type: "短饮", strength: "中等",
+                ingredients: [{name: "龙舌兰酒", amount: "50ml"}, {name: "君度橙酒", amount: "25ml"}, {name: "新鲜青柠汁", amount: "25ml"}, {name: "盐", amount: "杯口装饰"}],
+                method: ["用青柠片湿润杯口", "将杯口蘸上盐边", "将所有材料加入摇酒壶", "加满冰块摇匀", "滤入杯中"],
+                glass: "玛格丽特杯"
+            },
+            {
+                name: "龙舌兰日出", nameEn: "Tequila Sunrise", icon: "🌅", category: "classic", base: "tequila", type: "长饮", strength: "中等",
+                ingredients: [{name: "龙舌兰酒", amount: "45ml"}, {name: "橙汁", amount: "90ml"}, {name: "红石榴糖浆", amount: "15ml"}],
+                method: ["在高球杯中加满冰块", "倒入龙舌兰酒", "加满橙汁", "沿杯壁缓缓倒入红石榴糖浆", "不要搅拌，保持渐层效果"],
+                glass: "高球杯"
+            },
+            {
+                name: "帕洛玛", nameEn: "Paloma", icon: "💜", category: "classic", base: "tequila", type: "长饮", strength: "中等",
+                ingredients: [{name: "龙舌兰酒", amount: "60ml"}, {name: "葡萄柚苏打水", amount: "适量"}, {name: "新鲜青柠汁", amount: "15ml"}, {name: "盐", amount: "杯口装饰"}],
+                method: ["在高球杯口蘸上盐边", "杯中加满冰块", "倒入龙舌兰酒和青柠汁", "加满葡萄柚苏打水"],
+                glass: "高球杯"
+            },
+            // 经典系列 - 其他
+            {
+                name: "贝里尼", nameEn: "Bellini", icon: "🍑", category: "classic", base: "other", type: "餐前酒", strength: "低",
+                ingredients: [{name: "白桃果泥", amount: "50ml"}, {name: "普罗塞克起泡酒", amount: "100ml"}],
+                method: ["将白桃果泥倒入香槟杯底部", "缓缓注入冰镇的普罗塞克", "轻轻搅拌混合"],
+                glass: "香槟杯"
+            },
+            {
+                name: "美国佬", nameEn: "Americano", icon: "🇺🇸", category: "classic", base: "other", type: "餐前酒", strength: "低",
+                ingredients: [{name: "金巴利", amount: "30ml"}, {name: "甜味美思", amount: "30ml"}, {name: "苏打水", amount: "适量"}, {name: "橙片", amount: "1片"}],
+                method: ["在高球杯中加入冰块", "倒入金巴利和甜味美思", "加满苏打水", "轻轻搅拌"],
+                glass: "高球杯"
+            },
+            {
+                name: "法国75", nameEn: "French 75", icon: "🇫🇷", category: "classic", base: "other", type: "短饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "30ml"}, {name: "新鲜柠檬汁", amount: "15ml"}, {name: "糖浆", amount: "15ml"}, {name: "香槟", amount: "60ml"}],
+                method: ["将金酒、柠檬汁和糖浆加入摇酒壶", "加冰摇匀", "滤入香槟杯", "加满香槟"],
+                glass: "香槟杯"
+            },
+            {
+                name: "含羞草", nameEn: "Mimosa", icon: "🌸", category: "classic", base: "other", type: "餐前酒", strength: "低",
+                ingredients: [{name: "香槟", amount: "75ml"}, {name: "鲜榨橙汁", amount: "75ml"}],
+                method: ["将香槟杯冰镇", "倒入橙汁", "缓缓注入香槟", "轻轻搅拌一次"],
+                glass: "香槟杯"
+            },
+            // 特调系列
+            {
+                name: "茉莉花菲士", nameEn: "Jasmine Fizz", icon: "🌸", category: "special", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "茉莉花糖浆", amount: "20ml"}, {name: "新鲜柠檬汁", amount: "20ml"}, {name: "蛋白", amount: "1个"}, {name: "苏打水", amount: "60ml"}],
+                method: ["将所有材料加入摇酒壶", "干摇15秒", "加冰再摇10秒", "滤入高球杯", "加苏打水至满"],
+                glass: "高球杯"
+            },
+            {
+                name: "黄瓜金菲士", nameEn: "Cucumber Gin Fizz", icon: "🥒", category: "special", base: "gin", type: "长饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "新鲜黄瓜片", amount: "4-5片"}, {name: "青柠汁", amount: "25ml"}, {name: "糖浆", amount: "15ml"}, {name: "苏打水", amount: "适量"}],
+                method: ["将黄瓜片和糖浆放入摇酒壶捣碎", "加入金酒、青柠汁和冰块", "摇匀后倒入高球杯", "加满苏打水"],
+                glass: "高球杯"
+            },
+            {
+                name: "荔枝马提尼", nameEn: "Lychee Martini", icon: "🍈", category: "special", base: "vodka", type: "短饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "荔枝利口酒", amount: "30ml"}, {name: "新鲜荔枝", amount: "2-3颗"}, {name: "青柠汁", amount: "10ml"}],
+                method: ["将荔枝捣碎", "加入其他材料摇匀", "双重过滤倒入马提尼杯"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "西瓜清凉", nameEn: "Watermelon Cooler", icon: "🍉", category: "special", base: "vodka", type: "长饮", strength: "低",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "新鲜西瓜汁", amount: "90ml"}, {name: "青柠汁", amount: "15ml"}, {name: "苏打水", amount: "适量"}],
+                method: ["将所有材料加入摇酒壶", "加冰摇匀", "滤入高球杯", "加苏打水至满"],
+                glass: "高球杯"
+            },
+            {
+                name: "蜂蜜威士忌酸", nameEn: "Honey Whiskey Sour", icon: "🍯", category: "special", base: "whiskey", type: "短饮", strength: "中等",
+                ingredients: [{name: "波本威士忌", amount: "45ml"}, {name: "蜂蜜糖浆", amount: "20ml"}, {name: "新鲜柠檬汁", amount: "25ml"}, {name: "蛋白", amount: "1个"}],
+                method: ["将所有材料加入摇酒壶", "干摇15秒", "加冰再摇10秒", "双重过滤倒入酸酒杯"],
+                glass: "酸酒杯"
+            },
+            {
+                name: "烟熏古典", nameEn: "Smoked Old Fashioned", icon: "💨", category: "special", base: "whiskey", type: "短饮", strength: "烈",
+                ingredients: [{name: "波本威士忌", amount: "60ml"}, {name: "枫糖浆", amount: "10ml"}, {name: "苦精", amount: "2滴"}, {name: "橙皮", amount: "1片"}],
+                method: ["将方糖用苦精和枫糖浆捣碎", "加入大冰块和威士忌", "搅拌后注入烟熏", "用橙皮装饰"],
+                glass: "古典杯"
+            },
+            {
+                name: "芒果莫吉托", nameEn: "Mango Mojito", icon: "🥭", category: "special", base: "rum", type: "长饮", strength: "中等",
+                ingredients: [{name: "白朗姆酒", amount: "45ml"}, {name: "新鲜芒果泥", amount: "30ml"}, {name: "薄荷叶", amount: "8-10片"}, {name: "青柠汁", amount: "20ml"}, {name: "苏打水", amount: "适量"}],
+                method: ["将薄荷叶和芒果泥放入杯底按压", "加入青柠汁和糖浆", "加满冰块", "倒入朗姆酒", "加苏打水至满"],
+                glass: "高球杯"
+            },
+            {
+                name: "辣椒玛格丽特", nameEn: "Spicy Margarita", icon: "🌶️", category: "special", base: "tequila", type: "短饮", strength: "中等",
+                ingredients: [{name: "龙舌兰酒", amount: "50ml"}, {name: "君度橙酒", amount: "25ml"}, {name: "新鲜青柠汁", amount: "25ml"}, {name: "辣椒糖浆", amount: "10ml"}],
+                method: ["用青柠湿润杯口后蘸盐边", "将所有材料加入摇酒壶", "加冰摇匀", "滤入杯中"],
+                glass: "玛格丽特杯"
+            },
+            {
+                name: "抹茶拿铁鸡尾酒", nameEn: "Matcha Latte Cocktail", icon: "🍵", category: "special", base: "other", type: "短饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "30ml"}, {name: "抹茶粉", amount: "3g"}, {name: "椰浆", amount: "30ml"}, {name: "蜂蜜", amount: "15ml"}],
+                method: ["用热水将抹茶粉搅拌成糊状", "加入椰浆、蜂蜜搅拌均匀", "加入伏特加和冰块摇匀", "倒入马提尼杯"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "薰衣草之梦", nameEn: "Lavender Dream", icon: "💜", category: "special", base: "other", type: "短饮", strength: "低",
+                ingredients: [{name: "金酒", amount: "30ml"}, {name: "薰衣草糖浆", amount: "20ml"}, {name: "柠檬汁", amount: "20ml"}, {name: "蛋白", amount: "1个"}],
+                method: ["将所有材料加入摇酒壶", "干摇15秒", "加冰再摇10秒", "双重过滤倒入鸡尾酒杯"],
+                glass: "鸡尾酒杯"
+            },
+            {
+                name: "樱花马提尼", nameEn: "Sakura Martini", icon: "🌸", category: "special", base: "other", type: "短饮", strength: "中等",
+                ingredients: [{name: "伏特加", amount: "45ml"}, {name: "樱花利口酒", amount: "30ml"}, {name: "柠檬汁", amount: "15ml"}],
+                method: ["将所有材料加入摇酒壶", "加冰摇匀", "双重过滤倒入马提尼杯"],
+                glass: "马提尼杯"
+            },
+            {
+                name: "玫瑰之心", nameEn: "Rose Heart", icon: "🌹", category: "special", base: "other", type: "短饮", strength: "中等",
+                ingredients: [{name: "金酒", amount: "45ml"}, {name: "玫瑰糖浆", amount: "20ml"}, {name: "新鲜柠檬汁", amount: "20ml"}, {name: "蛋白", amount: "1个"}],
+                method: ["将所有材料加入摇酒壶", "干摇15秒", "加冰再摇10秒", "双重过滤倒入鸡尾酒杯"],
+                glass: "鸡尾酒杯"
+            }
+        ];
+
+        // State
+        let currentMainCategory = 'all';
+        let currentBase = 'all';
+
+        // DOM Elements
+        const grid = document.getElementById('cocktail-grid');
+        const emptyState = document.getElementById('empty-state');
+        const totalCount = document.getElementById('total-count');
+        const filteredCount = document.getElementById('filtered-count');
+        const mainCatBtns = document.querySelectorAll('.main-cat-btn');
+        const subCatBtns = document.querySelectorAll('.sub-cat-btn');
+
+        function init() {
+            totalCount.textContent = cocktails.length;
+            renderCocktails();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            mainCatBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    mainCatBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentMainCategory = btn.dataset.category;
+                    renderCocktails();
+                });
+            });
+
+            subCatBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    subCatBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentBase = btn.dataset.base;
+                    renderCocktails();
+                });
+            });
+        }
+
+        function filterCocktails() {
+            return cocktails.filter(c => {
+                const matchMain = currentMainCategory === 'all' || c.category === currentMainCategory;
+                const matchBase = currentBase === 'all' || c.base === currentBase;
+                return matchMain && matchBase;
+            });
+        }
+
+        function renderCocktails() {
+            const filtered = filterCocktails();
+            filteredCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = filtered.map(c => createCocktailCard(c)).join('');
+
+            document.querySelectorAll('.cocktail-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('expanded');
+                });
+            });
+        }
+
+        function createCocktailCard(cocktail) {
+            const imageUrl = cocktailImages[cocktail.nameEn] || 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop';
+            return `
+                <div class="cocktail-card">
+                    <div class="card-image">
+                        <img src="${imageUrl}" alt="${cocktail.name}" loading="lazy">
+                        <div class="image-overlay"></div>
+                    </div>
+                    <div class="card-header">
+                        <div class="cocktail-icon">${cocktail.icon}</div>
+                        <h2 class="cocktail-name">${cocktail.name}</h2>
+                        <p class="cocktail-name-en">${cocktail.nameEn}</p>
+                        <div class="cocktail-tags">
+                            <span class="tag base">${getBaseName(cocktail.base)}</span>
+                            <span class="tag type">${cocktail.type}</span>
+                            <span class="tag">${cocktail.strength}</span>
+                        </div>
+                    </div>
+                    <div class="expand-hint">点击查看配方 ↓</div>
+                    <div class="card-details">
+                        <div class="card-content">
+                            <div class="section-title">配方 Ingredients</div>
+                            <ul class="ingredients-list">
+                                ${cocktail.ingredients.map(i => `
+                                    <li>
+                                        <span class="ingredient-name">${i.name}</span>
+                                        <span class="ingredient-amount">${i.amount}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                            <div class="section-title">制作方法 Method</div>
+                            <div class="method-steps">
+                                <ol>
+                                    ${cocktail.method.map(s => `<li>${s}</li>`).join('')}
+                                </ol>
+                            </div>
+                            <div class="glass-type">
+                                推荐杯型：<span>${cocktail.glass}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getBaseName(base) {
+            const names = {
+                gin: '金酒', vodka: '伏特加', whiskey: '威士忌',
+                rum: '朗姆酒', tequila: '龙舌兰', other: '其他'
+            };
+            return names[base] || base;
+        }
+
+        init();
+    </script>
+</body>
+</html>
